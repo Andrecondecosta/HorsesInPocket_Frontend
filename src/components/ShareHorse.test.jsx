@@ -47,6 +47,21 @@ describe('ShareHorse', () => {
     expect(shareLinkCalls()).toHaveLength(1);
   });
 
+  test('o link enviado pelo WhatsApp não leva a imagem nem o nome do cavalo', async () => {
+    mockApi();
+    window.open = vi.fn();
+    render(<ShareHorse horseId={7} onClose={vi.fn()} />);
+
+    userEvent.click(await screen.findByRole('button', { name: /generate link/i }));
+    userEvent.click(await screen.findByRole('button', { name: /whatsapp/i }));
+
+    const sentUrl = decodeURIComponent(window.open.mock.calls[0][0]);
+    expect(sentUrl).toContain('https://app/horses/shared/tok123');
+    expect(sentUrl).not.toContain('horseImage');
+    expect(sentUrl).not.toContain('horseName');
+    expect(sentUrl).not.toContain('http://img/bolt.jpg');
+  });
+
   test('sem partilha por email (nunca funcionou); erros do link aparecem na janela e Cancel fecha', async () => {
     global.fetch = vi.fn((url) =>
       url.endsWith('/share_via_link') ? jsonResponse(403, { error: 'Not allowed' }) : jsonResponse(200, HORSE)

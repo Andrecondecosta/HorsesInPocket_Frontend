@@ -10,12 +10,8 @@ const WelcomePage = () => {
   const searchParams = new URLSearchParams(location.search);
   const token = searchParams.get('token');
 
-  // Os parâmetros vêm codificados do SharedHorse
-  const rawHorseImage = searchParams.get('horseImage') || '';
-  const horseImage = rawHorseImage ? decodeURIComponent(rawHorseImage) : '';
-
-  const rawHorseName = searchParams.get('horseName') || 'Your Horse';
-  const horseName = decodeURIComponent(rawHorseName);
+  // O nome vem do SharedHorse (resposta da API), no state da navegação; sem imagem de propósito
+  const horseName = location.state?.horseName || 'Your Horse';
 
   const errorMessage = searchParams.get('message');
 
@@ -40,13 +36,9 @@ const WelcomePage = () => {
 
       <figure className="overflow-hidden rounded-[14px] border bg-card">
         <div className="flex aspect-[4/3] items-center justify-center bg-[#e3ded3] md:aspect-[16/9]">
-          {horseImage && horseImage.startsWith('http') ? (
-            <img src={horseImage} alt={horseName} className="size-full object-cover" />
-          ) : (
-            <span aria-hidden="true" className="font-serif text-7xl font-bold text-[#5c5f58]">
-              {horseName.charAt(0).toUpperCase()}
-            </span>
-          )}
+          <span aria-hidden="true" className="font-serif text-7xl font-bold text-[#5c5f58]">
+            {horseName.charAt(0).toUpperCase()}
+          </span>
         </div>
         <figcaption className="flex flex-col p-4">
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">Shared horse</span>

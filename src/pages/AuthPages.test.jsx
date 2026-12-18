@@ -156,13 +156,14 @@ describe('Password (novo design)', () => {
 });
 
 describe('WelcomePage (novo design)', () => {
-  test('mostra o cavalo e a mensagem, e os botões levam o token', () => {
+  test('mostra o cavalo (nome no state) e a mensagem, e os botões levam o token', () => {
     renderAt(
-      '/welcome?token=share-5&horseName=Z%C3%A9firo&message=Link%20expired',
+      { pathname: '/welcome', search: '?token=share-5&message=Link%20expired', state: { horseName: 'Zéfiro' } },
       <Route path="/welcome" element={<WelcomePage />} />
     );
 
     expect(screen.getByText('Zéfiro')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Zéfiro' })).not.toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('Link expired');
     expect(screen.getByRole('link', { name: 'Log in to view' })).toHaveAttribute('href', '/login?token=share-5');
     expect(screen.getByRole('link', { name: 'Create a free account' })).toHaveAttribute('href', '/register?token=share-5');

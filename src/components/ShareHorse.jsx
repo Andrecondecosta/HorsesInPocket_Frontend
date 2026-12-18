@@ -44,9 +44,7 @@ const ShareHorse = ({ horseId, onClose }) => {
         }
 
         const data = await response.json();
-
-        const horseImageUrl = data.images?.length > 0 ? data.images[0] : '';
-        setHorse({ ...data, imageUrl: horseImageUrl });
+        setHorse(data);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -79,11 +77,9 @@ const ShareHorse = ({ horseId, onClose }) => {
 
       const data = await response.json();
 
-      const horseImage = encodeURIComponent(horse.imageUrl || '');
-      const horseName = encodeURIComponent(horse.name || '');
-      const fullShareLink = `${data.link}?horseImage=${horseImage}&horseName=${horseName}`;
-
-      setShareLink(fullShareLink);
+      // O link vai sem a imagem e sem o nome do cavalo: o endereço da imagem era público e
+      // permanente, e ficava escrito na conversa. O nome chega pela API, só a quem abre o link.
+      setShareLink(data.link);
     } catch (err) {
       setError(err.message);
     } finally {
