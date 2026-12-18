@@ -31,11 +31,11 @@ const PrivacyPolicy = ({ setIsLoggedIn }) => {
         <header className="mb-2 flex flex-col gap-1">
           <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-leather">Legal</span>
           <h1 className="font-serif text-[44px] font-bold leading-none md:text-[56px]">Privacy Policy</h1>
-          <p className="text-sm text-muted-foreground">Last updated: 01/01/2026</p>
+          <p className="text-sm text-muted-foreground">Last updated: 18/12/2026</p>
         </header>
 
         <P>
-          At <strong>HorsesInPocket</strong>, your privacy is a top priority. This Privacy Policy explains how we collect, use, share, and protect your personal information when you use our platform and mobile application.
+          At <strong>HorseHub</strong>, your privacy is a top priority. This Privacy Policy explains how we collect, use, share, and protect your personal information when you use our platform and mobile application.
         </P>
 
         <H2>1. Information We Collect</H2>
@@ -96,12 +96,12 @@ const PrivacyPolicy = ({ setIsLoggedIn }) => {
 
         <H2>8. Privacy for Minors</H2>
         <P>
-          HorsesInPocket is not intended for users under 16 years old. We do not knowingly collect personal data from children. If you believe a child has provided us with their data, please contact us immediately.
+          HorseHub is not intended for users under 16 years old. We do not knowingly collect personal data from children. If you believe a child has provided us with their data, please contact us immediately.
         </P>
 
         <H2>9. Third-Party Services</H2>
         <P>
-          Our platform may use third-party services (such as cloud hosting, payment processors, and analytics). These services have their own privacy policies, and we encourage you to review them.
+          Our platform may use third-party services (such as cloud hosting and analytics). These services have their own privacy policies, and we encourage you to review them.
         </P>
 
         <H2>10. Changes to This Policy</H2>
