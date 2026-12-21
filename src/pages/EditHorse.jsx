@@ -19,6 +19,9 @@ const EditHorse = ({ setIsLoggedIn }) => {
   const [videos, setVideos] = useState([]);
   const [deletedImages, setDeletedImages] = useState([]);
   const [deletedVideos, setDeletedVideos] = useState([]);
+  // Id de cada anexo pelo seu endereço (image_items/video_items da API): os endereços mudam a
+  // cada pedido, por isso apaga-se pelo id. Sem id (backend antigo), segue o endereço como antes.
+  const [mediaIds, setMediaIds] = useState({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -44,6 +47,11 @@ const EditHorse = ({ setIsLoggedIn }) => {
         setSavedName(horseData.name || '');
         setImages(Array.isArray(horseData.images) ? horseData.images : []);
         setVideos(Array.isArray(horseData.videos) ? horseData.videos : []);
+        const ids = {};
+        [...(horseData.image_items || []), ...(horseData.video_items || [])].forEach((item) => {
+          ids[item.url] = item.id;
+        });
+        setMediaIds(ids);
 
         const loadedAncestors = { ...EMPTY_ANCESTORS };
         horseData.ancestors?.forEach((ancestor) => {
@@ -124,8 +132,12 @@ const EditHorse = ({ setIsLoggedIn }) => {
       }
     });
 
-    deletedImages.forEach((imageUrl) => formData.append('deleted_images[]', imageUrl));
-    deletedVideos.forEach((videoUrl) => formData.append('deleted_videos[]', videoUrl));
+    const appendDeleted = (urls, idField, urlField) =>
+      urls.forEach((url) =>
+        mediaIds[url] ? formData.append(idField, mediaIds[url]) : formData.append(urlField, url)
+      );
+    appendDeleted(deletedImages, 'deleted_image_ids[]', 'deleted_images[]');
+    appendDeleted(deletedVideos, 'deleted_video_ids[]', 'deleted_videos[]');
 
     try {
       const response = await fetch(`${process.env.REACT_APP_API_SERVER_URL}/horses/${id}`, {

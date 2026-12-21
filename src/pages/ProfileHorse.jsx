@@ -60,6 +60,25 @@ const ProfileHorse = ({ setIsLoggedIn }) => {
   // Enquanto o cavalo não carrega, horseId fica null e o hook não regista o listener.
   const { screenshotTaken } = useScreenshotProtection({ horseId: horse && !isOwner ? id : null });
 
+  // Os endereços das fotos e vídeos têm prazo (10 min nas fotos, 30 nos vídeos). Quando um falha
+  // a carregar, volta a pedir o cavalo para obter endereços novos. No máximo uma vez por minuto
+  // (e não no primeiro minuto), para não entrar em ciclo se um ficheiro faltar de vez.
+  const lastMediaRefresh = useRef(0);
+  const refreshMedia = async () => {
+    if (Date.now() - lastMediaRefresh.current < 60000) return;
+    lastMediaRefresh.current = Date.now();
+    try {
+      const response = await fetch(`${process.env.REACT_APP_API_SERVER_URL}/horses/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      setHorse((prev) => ({ ...prev, images: data.images, videos: data.videos }));
+    } catch (error) {
+      console.error('Error refreshing media:', error);
+    }
+  };
+
   const fetchUserStatus = async () => {
     try {
       const response = await fetch(`${process.env.REACT_APP_API_SERVER_URL}/user_status`, {
@@ -107,6 +126,7 @@ const ProfileHorse = ({ setIsLoggedIn }) => {
 
         setHorse(data);
         setIsOwner(data.is_owner);
+        lastMediaRefresh.current = Date.now();
       } catch (error) {
         setError('Failed to load horse profile');
       } finally {
@@ -200,7 +220,7 @@ const ProfileHorse = ({ setIsLoggedIn }) => {
         <div className="-mx-4 -mt-6 md:sticky md:top-24 md:mx-0 md:mt-0">
           <div className="relative h-[330px] overflow-hidden bg-[#e3ded3] md:aspect-[4/3] md:h-auto md:rounded-2xl">
             {images[0] ? (
-              <img src={images[0]} alt={horse.name} className="size-full object-cover" />
+              <img src={images[0]} alt={horse.name} onError={refreshMedia} className="size-full object-cover" />
             ) : (
               <span aria-hidden="true" className="flex size-full items-center justify-center font-serif text-8xl font-bold text-[#5c5f58]">
                 {horse.name?.[0]?.toUpperCase()}
@@ -328,7 +348,7 @@ const ProfileHorse = ({ setIsLoggedIn }) => {
             </TabsContent>
 
             <TabsContent value="gallery">
-              <HorseGallery name={horse.name} images={images} videos={horse.videos || []} />
+              <HorseGallery name={horse.name} images={images} videos={horse.videos || []} onMediaError={refreshMedia} />
             </TabsContent>
 
             <TabsContent value="pedigree">

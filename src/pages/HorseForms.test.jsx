@@ -155,6 +155,26 @@ describe('EditHorse (novo design)', () => {
     expect(valuesOf(entries, 'horse[ancestors_attributes][][id]')).toEqual(['91']);
   });
 
+  test('com image_items/video_items da API, apaga pelo id do anexo e não pelo endereço', async () => {
+    const withItems = {
+      ...HORSE,
+      image_items: [{ id: 11, url: 'https://cdn.test/a.jpg' }, { id: 12, url: 'https://cdn.test/b.jpg' }],
+      video_items: [{ id: 21, url: 'https://cdn.test/v.mp4' }],
+    };
+    global.fetch = vi.fn(() => jsonResponse(200, withItems));
+    renderEdit();
+
+    expect(await screen.findByLabelText('Name')).toHaveValue('Aurora');
+    fireEvent.click(screen.getByRole('button', { name: /Photos & videos/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove photo 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('Horse page')).toBeInTheDocument();
+
+    const entries = formEntries(global.fetch.mock.calls.find(([, opts]) => opts?.method === 'PUT'));
+    expect(valuesOf(entries, 'deleted_image_ids[]')).toEqual(['12']);
+    expect(valuesOf(entries, 'deleted_images[]')).toEqual([]);
+  });
+
   test('?step=pedigree abre diretamente no pedigree', async () => {
     global.fetch = vi.fn(() => jsonResponse(200, HORSE));
     renderEdit('/horses/7/edit?step=pedigree');

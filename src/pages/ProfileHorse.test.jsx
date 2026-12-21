@@ -120,3 +120,38 @@ describe('ProfileHorse — novo design', () => {
     expect(await screen.findByText('No pedigree recorded yet')).toBeInTheDocument();
   });
 });
+
+describe('ProfileHorse — endereços com prazo', () => {
+  beforeEach(() => {
+    localStorage.setItem('authToken', 'jwt-de-teste');
+    delete window.__onCapEvent;
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  const horseCalls = () => global.fetch.mock.calls.filter(([url]) => url.endsWith('/horses/1'));
+
+  test('se uma foto falhar a carregar depois do primeiro minuto, pede o cavalo outra vez (uma vez por minuto)', async () => {
+    mockApi(true, {});
+    global.fetch.mockImplementation((url) => {
+      if (url.endsWith('/horses/1')) return jsonResponse(200, { ...horse(true), images: ['https://cdn.test/a.jpg'] });
+      if (url.endsWith('/user_status')) return jsonResponse(200, { used_shares: 0, max_shares: 5 });
+      return jsonResponse(200, []);
+    });
+    renderProfile();
+    const cover = await screen.findByRole('img', { name: 'Bolt' });
+    expect(horseCalls()).toHaveLength(1);
+
+    // No primeiro minuto, um erro não é um endereço expirado: não pede de novo
+    fireEvent.error(cover);
+    expect(horseCalls()).toHaveLength(1);
+
+    const now = Date.now();
+    vi.spyOn(Date, 'now').mockReturnValue(now + 11 * 60 * 1000);
+    fireEvent.error(cover);
+    await waitFor(() => expect(horseCalls()).toHaveLength(2));
+
+    fireEvent.error(cover);
+    expect(horseCalls()).toHaveLength(2);
+  });
+});

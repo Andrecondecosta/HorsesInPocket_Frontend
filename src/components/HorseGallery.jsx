@@ -6,8 +6,10 @@ import 'yet-another-react-lightbox/styles.css';
  * Galeria do cavalo: fotografias em grelha (abrem em ecrã inteiro) e vídeos.
  * Os vídeos mantêm as proteções do componente antigo: sem download, sem
  * picture-in-picture e sem menu de contexto.
+ *
+ * Os endereços dos ficheiros têm prazo: se um falhar a carregar, onMediaError pede endereços novos.
  */
-const HorseGallery = ({ name, images = [], videos = [] }) => {
+const HorseGallery = ({ name, images = [], videos = [], onMediaError }) => {
   const [lightboxIndex, setLightboxIndex] = useState(-1);
 
   if (images.length === 0 && videos.length === 0) {
@@ -34,7 +36,7 @@ const HorseGallery = ({ name, images = [], videos = [] }) => {
                   aria-label={`Open photo ${index + 1} of ${name}`}
                   className="block aspect-square w-full overflow-hidden rounded-lg bg-[#e3ded3]"
                 >
-                  <img src={src} alt="" className="size-full object-cover transition-transform hover:scale-[1.03]" />
+                  <img src={src} alt="" onError={onMediaError} className="size-full object-cover transition-transform hover:scale-[1.03]" />
                 </button>
               </li>
             ))}
@@ -53,6 +55,7 @@ const HorseGallery = ({ name, images = [], videos = [] }) => {
                 <video
                   controls
                   src={src}
+                  onError={onMediaError}
                   className="aspect-video w-full rounded-lg bg-black"
                   controlsList="nodownload"
                   disablePictureInPicture
